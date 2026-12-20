@@ -6,8 +6,8 @@
     "keywords": ["solidping", "sdk", "uptime-monitoring", "monitoring"],
     "homepage": "https://www.solidping.io",
     "support": {
-        "issues": "https://github.com/fclairamb/solidping-php/issues",
-        "source": "https://github.com/fclairamb/solidping-php"
+        "issues": "https://github.com/solidping/php/issues",
+        "source": "https://github.com/solidping/php"
     },
     "require": {
         "php": ">=8.4",
