@@ -1,4 +1,4 @@
-# renovate: datasource=github-releases depName=fclairamb/solidping
+# renovate: datasource=github-releases depName=solidping/solidping
 SOLIDPING_VERSION = v0.72.0
 
 SOLIDPING_IMAGE = ghcr.io/fclairamb/solidping:$(SOLIDPING_VERSION:v%=%)
@@ -24,7 +24,7 @@ install:
 
 # Downloads the OpenAPI spec of SOLIDPING_VERSION and regenerates src/Generated.
 generate:
-	curl -fsSL -o openapi.yaml https://raw.githubusercontent.com/fclairamb/solidping/$(SOLIDPING_VERSION)/server/internal/app/openapi/openapi.yaml
+	curl -fsSL -o openapi.yaml https://raw.githubusercontent.com/solidping/solidping/$(SOLIDPING_VERSION)/server/internal/app/openapi/openapi.yaml
 	$(PHP) tools/generate.php openapi.yaml src/Generated
 	$(PHP) vendor/bin/php-cs-fixer fix src/Generated --quiet
 
