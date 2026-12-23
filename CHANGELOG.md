@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/solidping/php/compare/v0.16.0...v0.17.0) (2026-12-23)
+
+
+### Features
+
+* **api:** SDK now tracks SolidPing v0.77.0 (no change to the endpoints and models the SDK covers since v0.76.0) ([#46](https://github.com/solidping/php/issues/46)) ([a7f0fea](https://github.com/solidping/php/commit/a7f0feab0c24f96945a38eb55d25cbcea0dad651))
+
 ## [0.16.0](https://github.com/solidping/php/compare/v0.15.0...v0.16.0) (2026-12-23)
 
 
