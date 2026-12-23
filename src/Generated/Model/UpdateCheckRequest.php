@@ -126,6 +126,15 @@ final class UpdateCheckRequest extends Model
     public ?int $flappingWindowSeconds = null;
 
     /**
+     * Flips the meaning of the check's condition (issue #1732): up reports as down, down and timeout
+     * report as up, warning reports as down, error stays error. The flip applies from the next saved
+     * result; existing history keeps its meaning. Omit to leave unchanged.
+     *
+     * @var bool|null
+     */
+    public ?bool $inverted = null;
+
+    /**
      * Key-value pairs (null = no change, empty object = clear all)
      *
      * @var array<string, string>|null
@@ -325,6 +334,12 @@ final class UpdateCheckRequest extends Model
             unset($extra['flappingWindowSeconds']);
         }
 
+        $v = $data['inverted'] ?? null;
+        if (\is_bool($v)) {
+            $m->inverted = $v;
+            unset($extra['inverted']);
+        }
+
         $v = $data['labels'] ?? null;
         if (self::isMapOf($v, 'is_string')) {
             /** @var array<string, string> $v */
@@ -465,6 +480,9 @@ final class UpdateCheckRequest extends Model
         }
         if ($this->flappingWindowSeconds !== null) {
             $out['flappingWindowSeconds'] = $this->flappingWindowSeconds;
+        }
+        if ($this->inverted !== null) {
+            $out['inverted'] = $this->inverted;
         }
         if ($this->labels !== null) {
             $out['labels'] = $this->labels;
