@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/solidping/php/compare/v0.15.0...v0.16.0) (2026-12-23)
+
+
+### Features
+
+* **api:** update dependency solidping/solidping to v0.76.0 ([#44](https://github.com/solidping/php/issues/44)) ([bd494a4](https://github.com/solidping/php/commit/bd494a4dc37ed1c26a219225ff6082b77226cf3f))
+
 ## [0.15.0](https://github.com/fclairamb/solidping-php/compare/v0.14.0...v0.15.0) (2026-12-19)
 
 
