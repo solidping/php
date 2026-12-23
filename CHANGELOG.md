@@ -5,7 +5,10 @@
 
 ### Features
 
-* **api:** update dependency solidping/solidping to v0.76.0 ([#44](https://github.com/solidping/php/issues/44)) ([bd494a4](https://github.com/solidping/php/commit/bd494a4dc37ed1c26a219225ff6082b77226cf3f))
+* **api:** SDK now tracks SolidPing v0.76.0 ([#44](https://github.com/solidping/php/issues/44)) ([bd494a4](https://github.com/solidping/php/commit/bd494a4dc37ed1c26a219225ff6082b77226cf3f))
+  * **Inverted checks:** `inverted` on checks (`Check`, `CheckListItem`, `CreateCheckRequest`, `UpdateCheckRequest`) flips the result, so that a met condition means down (a port that must stay closed, for example)
+  * **Discovery:** `Check` and `CheckListItem` say which listing a check comes from and whether it is still there (`discovery`: `CheckDiscovery`; on `listChecks`, ask for it with `with=discovery`), and `listChecks` gains a `goneFromSource` filter
+  * **Check types:** new `pterodactyl` (`Check::TYPE_PTERODACTYL`) and `lan-scan` (`Check::TYPE_LAN_SCAN`) types
 
 ## [0.15.0](https://github.com/fclairamb/solidping-php/compare/v0.14.0...v0.15.0) (2026-12-19)
 
