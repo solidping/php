@@ -1,5 +1,5 @@
 # renovate: datasource=github-releases depName=solidping/solidping
-SOLIDPING_VERSION = v0.76.0
+SOLIDPING_VERSION = v0.77.0
 
 SOLIDPING_IMAGE = ghcr.io/fclairamb/solidping:$(SOLIDPING_VERSION:v%=%)
 TEST_PORT ?= 4000
