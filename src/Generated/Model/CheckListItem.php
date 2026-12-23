@@ -52,6 +52,7 @@ final class CheckListItem extends Model
     public const string TYPE_JS = 'js';
     public const string TYPE_KAFKA = 'kafka';
     public const string TYPE_KUBERNETES = 'kubernetes';
+    public const string TYPE_LAN_SCAN = 'lan-scan';
     public const string TYPE_MINECRAFT = 'minecraft';
     public const string TYPE_MONGODB = 'mongodb';
     public const string TYPE_MQTT = 'mqtt';
@@ -64,6 +65,7 @@ final class CheckListItem extends Model
     public const string TYPE_POSTGRESQL = 'postgresql';
     public const string TYPE_PRIVATE_LOCATION = 'private-location';
     public const string TYPE_PROMETHEUS = 'prometheus';
+    public const string TYPE_PTERODACTYL = 'pterodactyl';
     public const string TYPE_RABBITMQ = 'rabbitmq';
     public const string TYPE_RDP = 'rdp';
     public const string TYPE_REDIS = 'redis';
@@ -195,6 +197,11 @@ final class CheckListItem extends Model
     public ?string $disabledAt = null;
 
     /**
+     * @var CheckDiscovery|null
+     */
+    public ?CheckDiscovery $discovery = null;
+
+    /**
      * What failQuorum resolves to for the check's current regions: how many of them must be failing,
      * for the confirmation period, before the check is down. Omitted for passive checks (no regions).
      *
@@ -257,6 +264,17 @@ final class CheckListItem extends Model
      * @var bool|null
      */
     public ?bool $internal = null;
+
+    /**
+     * Flips the meaning of the check's condition (issue #1732): up reports as down, down and timeout
+     * report as up, warning reports as down, error stays error. The flip applies at save time, so
+     * results and incidents carry the flipped status while the raw verdict stays available in the
+     * result output. Defaults to false. Note that a timeout counts as healthy (reports up) on an
+     * inverted check.
+     *
+     * @var bool|null
+     */
+    public ?bool $inverted = null;
 
     /**
      * Key-value pairs for organizing and filtering checks
@@ -490,7 +508,8 @@ final class CheckListItem extends Model
      * domain, ssl, smtp, udp, ssh, pop3, imap, websocket, postgresql, ftp, sftp, js, mysql, redis,
      * mongodb, mssql, oracle, clickhouse, grpc, kafka, mqtt, mqtt-listen, a2s, minecraft, rabbitmq,
      * snmp, docker, systemd, host, browser, freebox_line, dnsbl, sip, kubernetes, ntp, rdp, vnc,
-     * socks5, prometheus, private-location, crawl, health, vendor-status, sleep.
+     * socks5, prometheus, private-location, crawl, health, vendor-status, sleep, lan-scan,
+     * pterodactyl.
      *
      * @var string|null
      */
@@ -586,6 +605,12 @@ final class CheckListItem extends Model
             unset($extra['disabledAt']);
         }
 
+        $v = $data['discovery'] ?? null;
+        if (\is_array($v)) {
+            $m->discovery = CheckDiscovery::fromArray($v);
+            unset($extra['discovery']);
+        }
+
         $v = $data['effectiveFailQuorum'] ?? null;
         if (\is_int($v)) {
             $m->effectiveFailQuorum = $v;
@@ -632,6 +657,12 @@ final class CheckListItem extends Model
         if (\is_bool($v)) {
             $m->internal = $v;
             unset($extra['internal']);
+        }
+
+        $v = $data['inverted'] ?? null;
+        if (\is_bool($v)) {
+            $m->inverted = $v;
+            unset($extra['inverted']);
         }
 
         $v = $data['labels'] ?? null;
@@ -874,6 +905,9 @@ final class CheckListItem extends Model
         if ($this->disabledAt !== null) {
             $out['disabledAt'] = $this->disabledAt;
         }
+        if ($this->discovery !== null) {
+            $out['discovery'] = $this->discovery->toArray();
+        }
         if ($this->effectiveFailQuorum !== null) {
             $out['effectiveFailQuorum'] = $this->effectiveFailQuorum;
         }
@@ -897,6 +931,9 @@ final class CheckListItem extends Model
         }
         if ($this->internal !== null) {
             $out['internal'] = $this->internal;
+        }
+        if ($this->inverted !== null) {
+            $out['inverted'] = $this->inverted;
         }
         if ($this->labels !== null) {
             $out['labels'] = $this->labels;

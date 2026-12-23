@@ -39,6 +39,7 @@ final class CreateCheckRequest extends Model
     public const string TYPE_JS = 'js';
     public const string TYPE_KAFKA = 'kafka';
     public const string TYPE_KUBERNETES = 'kubernetes';
+    public const string TYPE_LAN_SCAN = 'lan-scan';
     public const string TYPE_MINECRAFT = 'minecraft';
     public const string TYPE_MONGODB = 'mongodb';
     public const string TYPE_MQTT = 'mqtt';
@@ -51,6 +52,7 @@ final class CreateCheckRequest extends Model
     public const string TYPE_POSTGRESQL = 'postgresql';
     public const string TYPE_PRIVATE_LOCATION = 'private-location';
     public const string TYPE_PROMETHEUS = 'prometheus';
+    public const string TYPE_PTERODACTYL = 'pterodactyl';
     public const string TYPE_RABBITMQ = 'rabbitmq';
     public const string TYPE_RDP = 'rdp';
     public const string TYPE_REDIS = 'redis';
@@ -176,6 +178,15 @@ final class CreateCheckRequest extends Model
     public ?int $flappingWindowSeconds = null;
 
     /**
+     * Flips the meaning of the check's condition (issue #1732): up reports as down, down and timeout
+     * report as up, warning reports as down, error stays error. Defaults to false. Note that a timeout
+     * counts as healthy (reports up) on an inverted check.
+     *
+     * @var bool|null
+     */
+    public ?bool $inverted = null;
+
+    /**
      * Key-value pairs for organizing checks
      *
      * @var array<string, string>|null
@@ -287,7 +298,7 @@ final class CreateCheckRequest extends Model
      * postgresql, ftp, sftp, js, mysql, redis, mongodb, mssql, oracle, clickhouse, grpc, kafka, mqtt,
      * mqtt-listen, a2s, minecraft, rabbitmq, snmp, docker, systemd, host, browser, freebox_line,
      * dnsbl, sip, kubernetes, ntp, rdp, vnc, socks5, prometheus, private-location, crawl, health,
-     * vendor-status, sleep.
+     * vendor-status, sleep, lan-scan, pterodactyl.
      *
      * @var string|null
      */
@@ -374,6 +385,12 @@ final class CreateCheckRequest extends Model
         if (\is_int($v)) {
             $m->flappingWindowSeconds = $v;
             unset($extra['flappingWindowSeconds']);
+        }
+
+        $v = $data['inverted'] ?? null;
+        if (\is_bool($v)) {
+            $m->inverted = $v;
+            unset($extra['inverted']);
         }
 
         $v = $data['labels'] ?? null;
@@ -510,6 +527,9 @@ final class CreateCheckRequest extends Model
         }
         if ($this->flappingWindowSeconds !== null) {
             $out['flappingWindowSeconds'] = $this->flappingWindowSeconds;
+        }
+        if ($this->inverted !== null) {
+            $out['inverted'] = $this->inverted;
         }
         if ($this->labels !== null) {
             $out['labels'] = $this->labels;
