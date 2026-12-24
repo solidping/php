@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.0](https://github.com/solidping/php/compare/v0.17.0...v0.18.0) (2026-12-24)
+
+
+### Features
+
+* **api:** SDK now tracks SolidPing v0.78.0 ([#48](https://github.com/solidping/php/issues/48)) ([9421823](https://github.com/solidping/php/commit/94218239b4b53f120319143408c3487eaf647750))
+  * **Status pages:** `updateStatusPage` accepts `null` for `language`, which clears the page's default language: the public page then follows the visitor's browser language
+
 ## [0.17.0](https://github.com/solidping/php/compare/v0.16.0...v0.17.0) (2026-12-23)
 
 
