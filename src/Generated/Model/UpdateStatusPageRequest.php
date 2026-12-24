@@ -95,6 +95,11 @@ final class UpdateStatusPageRequest extends Model
     public ?bool $isDefault = null;
 
     /**
+     * The default language of the public page. A code (e.g. "fr", "pt-BR") sets it; null or "" clears
+     * it, and the page then follows the visitor's browser language; omitting the field leaves it
+     * unchanged. Messages the server writes itself (automatic incident text, subscriber emails) use
+     * this language, or English when unset.
+     *
      * @var string|null
      */
     public ?string $language = null;

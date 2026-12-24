@@ -221,6 +221,9 @@ final class StatusPage extends Model
     public ?bool $isDefault = null;
 
     /**
+     * Default language of the public page. Absent means unset: the public page follows the visitor's
+     * browser language.
+     *
      * @var string|null
      */
     public ?string $language = null;

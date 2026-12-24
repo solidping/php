@@ -107,6 +107,9 @@ final class CreateStatusPageRequest extends Model
     public ?bool $isDefault = null;
 
     /**
+     * Default language of the public page (e.g. "fr", "pt-BR"). Omitted or "" means the visitor's
+     * browser language, and English for the messages the server writes itself.
+     *
      * @var string|null
      */
     public ?string $language = null;
