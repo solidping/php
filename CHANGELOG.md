@@ -5,7 +5,7 @@
 
 ### Features
 
-* **api:** update dependency solidping/solidping to v0.78.1 ([#50](https://github.com/solidping/php/issues/50)) ([406a785](https://github.com/solidping/php/commit/406a78555e66cd39f43e4fa3ef3e44b92b3ba265))
+* **api:** SDK now tracks SolidPing v0.78.1 (no change to the endpoints and models the SDK covers since v0.78.0) ([#50](https://github.com/solidping/php/issues/50)) ([406a785](https://github.com/solidping/php/commit/406a78555e66cd39f43e4fa3ef3e44b92b3ba265))
 
 ## [0.18.0](https://github.com/solidping/php/compare/v0.17.0...v0.18.0) (2026-12-24)
 
