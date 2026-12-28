@@ -56,6 +56,7 @@ final class CreateCheckRequest extends Model
     public const string TYPE_RABBITMQ = 'rabbitmq';
     public const string TYPE_RDP = 'rdp';
     public const string TYPE_REDIS = 'redis';
+    public const string TYPE_REPUTATION = 'reputation';
     public const string TYPE_SFTP = 'sftp';
     public const string TYPE_SIP = 'sip';
     public const string TYPE_SLEEP = 'sleep';
@@ -70,6 +71,15 @@ final class CreateCheckRequest extends Model
     public const string TYPE_VENDOR_STATUS = 'vendor-status';
     public const string TYPE_VNC = 'vnc';
     public const string TYPE_WEBSOCKET = 'websocket';
+
+    /**
+     * The one agent of the private location the check runs on. It must be an active agent of that
+     * location, and the check must have exactly one region. `null` or absent is any agent of the
+     * location.
+     *
+     * @var string|null
+     */
+    public ?string $agentUid = null;
 
     /**
      * Group to place this check in.
@@ -119,10 +129,11 @@ final class CreateCheckRequest extends Model
     public ?int $degradedFailuresWindow = null;
 
     /**
-     * Degraded detection, slow rule: fires when this many of the last `degradedSlowWindow` successful
-     * probes took longer than `slowThresholdMs`. 0 = off. Omit to store no value at all, which means
-     * "use the default". Rejected with `VALIDATION_ERROR` when it exceeds the EFFECTIVE
-     * `degradedSlowWindow` (this request's value if sent, the default of 6 otherwise).
+     * Degraded detection, slow rule: fires when this many of the last `degradedSlowWindow` countable
+     * probes were slow: successful, and longer than `slowThresholdMs` or than usual (`slowAuto`). 0 =
+     * off. Omit to store no value at all, which means "use the default". Rejected with
+     * `VALIDATION_ERROR` when it exceeds the EFFECTIVE `degradedSlowWindow` (this request's value if
+     * sent, the default of 6 otherwise).
      *
      * @var int|null
      */
@@ -224,6 +235,17 @@ final class CreateCheckRequest extends Model
     public ?string $placement = null;
 
     /**
+     * The check alerts without a listed incident: a failure and a recovery still notify its channels,
+     * but its incidents are quiet. They are left out of the default incident list and the insights,
+     * never escalate, never send a reminder and are never published on a status page. Availability
+     * still counts them. The dashboard shows the opposite, "Create incidents automatically". Applies
+     * from the next incident, an open one keeps its kind. Defaults to false.
+     *
+     * @var bool|null
+     */
+    public ?bool $quietIncidents = null;
+
+    /**
      * Automatic placement: how many regions run the check. Default 2, capped by the number of eligible
      * regions and by the organization's checks-per-minute limit — the response carries a
      * `PLACEMENT_REGION_COUNT_REDUCED` warning when it was reduced. Implies `auto`.
@@ -267,8 +289,22 @@ final class CreateCheckRequest extends Model
     public ?int $reminderIntervalSeconds = null;
 
     /**
-     * Response time above which a successful probe counts as slow, in milliseconds. 0 = the slow rule
-     * is off. There is no auto-baselining; around 2x the observed p95 is the usual starting point.
+     * The automatic form of the slow rule, since v0.79: a probe counts as slow when it took much
+     * longer than the usual response time of its own region over the last 24 hours, more than `max(4 x
+     * usual, usual + 1000 ms)`. No threshold to choose. Defaults to true, or to false when
+     * `slowThresholdMs` is sent. `true` with a `slowThresholdMs` above 0 is rejected with
+     * `VALIDATION_ERROR`.
+     *
+     * @var bool|null
+     */
+    public ?bool $slowAuto = null;
+
+    /**
+     * Response time above which a successful probe counts as slow, in milliseconds: the fixed form of
+     * the slow rule. 0 = no fixed threshold, so the slow rule is off unless `slowAuto` is true. Around
+     * 2x the observed p95 is the usual starting point. Rejected with `VALIDATION_ERROR` when it is
+     * above 0 and `slowAuto` is true. Sending it without `slowAuto`, 0 included, creates the check
+     * with `slowAuto` false.
      *
      * @var int|null
      */
@@ -298,7 +334,7 @@ final class CreateCheckRequest extends Model
      * postgresql, ftp, sftp, js, mysql, redis, mongodb, mssql, oracle, clickhouse, grpc, kafka, mqtt,
      * mqtt-listen, a2s, minecraft, rabbitmq, snmp, docker, systemd, host, browser, freebox_line,
      * dnsbl, sip, kubernetes, ntp, rdp, vnc, socks5, prometheus, private-location, crawl, health,
-     * vendor-status, sleep, lan-scan, pterodactyl.
+     * vendor-status, sleep, lan-scan, pterodactyl, reputation.
      *
      * @var string|null
      */
@@ -308,6 +344,12 @@ final class CreateCheckRequest extends Model
     {
         $m = new self();
         $extra = $data;
+
+        $v = $data['agentUid'] ?? null;
+        if (\is_string($v)) {
+            $m->agentUid = $v;
+            unset($extra['agentUid']);
+        }
 
         $v = $data['checkGroupUid'] ?? null;
         if (\is_string($v)) {
@@ -424,6 +466,12 @@ final class CreateCheckRequest extends Model
             unset($extra['placement']);
         }
 
+        $v = $data['quietIncidents'] ?? null;
+        if (\is_bool($v)) {
+            $m->quietIncidents = $v;
+            unset($extra['quietIncidents']);
+        }
+
         $v = $data['regionCount'] ?? null;
         if (\is_int($v)) {
             $m->regionCount = $v;
@@ -454,6 +502,12 @@ final class CreateCheckRequest extends Model
         if (\is_int($v)) {
             $m->reminderIntervalSeconds = $v;
             unset($extra['reminderIntervalSeconds']);
+        }
+
+        $v = $data['slowAuto'] ?? null;
+        if (\is_bool($v)) {
+            $m->slowAuto = $v;
+            unset($extra['slowAuto']);
         }
 
         $v = $data['slowThresholdMs'] ?? null;
@@ -489,6 +543,9 @@ final class CreateCheckRequest extends Model
     {
         $out = [];
 
+        if ($this->agentUid !== null) {
+            $out['agentUid'] = $this->agentUid;
+        }
         if ($this->checkGroupUid !== null) {
             $out['checkGroupUid'] = $this->checkGroupUid;
         }
@@ -546,6 +603,9 @@ final class CreateCheckRequest extends Model
         if ($this->placement !== null) {
             $out['placement'] = $this->placement;
         }
+        if ($this->quietIncidents !== null) {
+            $out['quietIncidents'] = $this->quietIncidents;
+        }
         if ($this->regionCount !== null) {
             $out['regionCount'] = $this->regionCount;
         }
@@ -560,6 +620,9 @@ final class CreateCheckRequest extends Model
         }
         if ($this->reminderIntervalSeconds !== null) {
             $out['reminderIntervalSeconds'] = $this->reminderIntervalSeconds;
+        }
+        if ($this->slowAuto !== null) {
+            $out['slowAuto'] = $this->slowAuto;
         }
         if ($this->slowThresholdMs !== null) {
             $out['slowThresholdMs'] = $this->slowThresholdMs;

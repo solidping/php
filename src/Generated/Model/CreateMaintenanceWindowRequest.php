@@ -19,6 +19,9 @@ final class CreateMaintenanceWindowRequest extends Model
     public ?string $description = null;
 
     /**
+     * When the window ends. Required for recurring windows (daily/weekly/monthly) and must be after
+     * startAt; omit for a one-time window to make it open-ended (null endAt).
+     *
      * @var string|null
      */
     public ?string $endAt = null;

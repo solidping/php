@@ -19,6 +19,9 @@ final class UpdateMaintenanceWindowRequest extends Model
     public ?string $description = null;
 
     /**
+     * New end. Omit to keep the current one; null clears it (open-ended, one-time windows only); a
+     * value must be after startAt.
+     *
      * @var string|null
      */
     public ?string $endAt = null;
