@@ -121,6 +121,8 @@ final class UpdateStatusPageRequest extends Model
     public ?int $maintenanceUpcomingDays = null;
 
     /**
+     * Must contain at least one character that is not a space.
+     *
      * @var string|null
      */
     public ?string $name = null;

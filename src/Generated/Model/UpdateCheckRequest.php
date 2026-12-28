@@ -20,6 +20,16 @@ final class UpdateCheckRequest extends Model
     public const string TRACEROUTE_ON_FAILURE_ON = 'on';
 
     /**
+     * The one agent of the private location the check runs on. It must be an active agent of that
+     * location, and the check must have exactly one region. `null` puts the check back to any agent,
+     * absent leaves it unchanged. A region change the stored agent does not fit is refused unless the
+     * same request changes or clears this field.
+     *
+     * @var string|null
+     */
+    public ?string $agentUid = null;
+
+    /**
      * Group to move this check to; empty string clears it (no group).
      *
      * @var string|null
@@ -63,10 +73,11 @@ final class UpdateCheckRequest extends Model
     public ?int $degradedFailuresWindow = null;
 
     /**
-     * Degraded detection, slow rule: fires when this many of the last `degradedSlowWindow` successful
-     * probes took longer than `slowThresholdMs`. 0 = off. Omit to leave unchanged. Rejected with
-     * `VALIDATION_ERROR` when it exceeds the EFFECTIVE `degradedSlowWindow` (this request's value if
-     * sent, otherwise the check's stored value, or the default of 6).
+     * Degraded detection, slow rule: fires when this many of the last `degradedSlowWindow` countable
+     * probes were slow: successful, and longer than `slowThresholdMs` or than usual (`slowAuto`). 0 =
+     * off. Omit to leave unchanged. Rejected with `VALIDATION_ERROR` when it exceeds the EFFECTIVE
+     * `degradedSlowWindow` (this request's value if sent, otherwise the check's stored value, or the
+     * default of 6).
      *
      * @var int|null
      */
@@ -169,6 +180,17 @@ final class UpdateCheckRequest extends Model
     public ?string $placement = null;
 
     /**
+     * The check alerts without a listed incident: a failure and a recovery still notify its channels,
+     * but its incidents are quiet. They are left out of the default incident list and the insights,
+     * never escalate, never send a reminder and are never published on a status page. Availability
+     * still counts them. The dashboard shows the opposite, "Create incidents automatically". Applies
+     * from the next incident, an open one keeps its kind. Omit to leave unchanged.
+     *
+     * @var bool|null
+     */
+    public ?bool $quietIncidents = null;
+
+    /**
      * Automatic placement: how many regions run the check (capped as on create). Implies `auto`.
      *
      * @var int|null
@@ -230,9 +252,22 @@ final class UpdateCheckRequest extends Model
     public ?bool $sample = null;
 
     /**
-     * Response time above which a successful probe counts as slow, in milliseconds. 0 = the slow rule
-     * is off. There is no auto-baselining; around 2x the observed p95 is the usual starting point.
-     * Omit to leave unchanged.
+     * The automatic form of the slow rule, since v0.79: a probe counts as slow when it took much
+     * longer than the usual response time of its own region over the last 24 hours, more than `max(4 x
+     * usual, usual + 1000 ms)`. No threshold to choose. `true` resets `slowThresholdMs` to 0, and
+     * together with a `slowThresholdMs` above 0 is rejected with `VALIDATION_ERROR`. Omit to leave
+     * unchanged.
+     *
+     * @var bool|null
+     */
+    public ?bool $slowAuto = null;
+
+    /**
+     * Response time above which a successful probe counts as slow, in milliseconds: the fixed form of
+     * the slow rule. 0 = no fixed threshold, so the slow rule is off unless `slowAuto` is true. Around
+     * 2x the observed p95 is the usual starting point. Rejected with `VALIDATION_ERROR` when it is
+     * above 0 and `slowAuto` is true. Above 0 without `slowAuto`, it turns `slowAuto` off; 0 without
+     * `slowAuto` leaves it alone. Omit to leave unchanged.
      *
      * @var int|null
      */
@@ -255,6 +290,12 @@ final class UpdateCheckRequest extends Model
     {
         $m = new self();
         $extra = $data;
+
+        $v = $data['agentUid'] ?? null;
+        if (\is_string($v)) {
+            $m->agentUid = $v;
+            unset($extra['agentUid']);
+        }
 
         $v = $data['checkGroupUid'] ?? null;
         if (\is_string($v)) {
@@ -371,6 +412,12 @@ final class UpdateCheckRequest extends Model
             unset($extra['placement']);
         }
 
+        $v = $data['quietIncidents'] ?? null;
+        if (\is_bool($v)) {
+            $m->quietIncidents = $v;
+            unset($extra['quietIncidents']);
+        }
+
         $v = $data['regionCount'] ?? null;
         if (\is_int($v)) {
             $m->regionCount = $v;
@@ -415,6 +462,12 @@ final class UpdateCheckRequest extends Model
             unset($extra['sample']);
         }
 
+        $v = $data['slowAuto'] ?? null;
+        if (\is_bool($v)) {
+            $m->slowAuto = $v;
+            unset($extra['slowAuto']);
+        }
+
         $v = $data['slowThresholdMs'] ?? null;
         if (\is_int($v)) {
             $m->slowThresholdMs = $v;
@@ -442,6 +495,9 @@ final class UpdateCheckRequest extends Model
     {
         $out = [];
 
+        if ($this->agentUid !== null) {
+            $out['agentUid'] = $this->agentUid;
+        }
         if ($this->checkGroupUid !== null) {
             $out['checkGroupUid'] = $this->checkGroupUid;
         }
@@ -499,6 +555,9 @@ final class UpdateCheckRequest extends Model
         if ($this->placement !== null) {
             $out['placement'] = $this->placement;
         }
+        if ($this->quietIncidents !== null) {
+            $out['quietIncidents'] = $this->quietIncidents;
+        }
         if ($this->regionCount !== null) {
             $out['regionCount'] = $this->regionCount;
         }
@@ -519,6 +578,9 @@ final class UpdateCheckRequest extends Model
         }
         if ($this->sample !== null) {
             $out['sample'] = $this->sample;
+        }
+        if ($this->slowAuto !== null) {
+            $out['slowAuto'] = $this->slowAuto;
         }
         if ($this->slowThresholdMs !== null) {
             $out['slowThresholdMs'] = $this->slowThresholdMs;

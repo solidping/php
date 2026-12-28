@@ -162,6 +162,14 @@ final class IncidentDetail extends Model
     public ?string $postmortemUpdatedBy = null;
 
     /**
+     * True for an incident of a check with `quietIncidents` when it opened: it alerted, but it is not
+     * listed by default, not escalated and not published. Omitted when false.
+     *
+     * @var bool|null
+     */
+    public ?bool $quiet = null;
+
+    /**
      * @var string|null
      */
     public ?string $resolvedAt = null;
@@ -330,6 +338,12 @@ final class IncidentDetail extends Model
             unset($extra['postmortemUpdatedBy']);
         }
 
+        $v = $data['quiet'] ?? null;
+        if (\is_bool($v)) {
+            $m->quiet = $v;
+            unset($extra['quiet']);
+        }
+
         $v = $data['resolvedAt'] ?? null;
         if (\is_string($v)) {
             $m->resolvedAt = $v;
@@ -447,6 +461,9 @@ final class IncidentDetail extends Model
         }
         if ($this->postmortemUpdatedBy !== null) {
             $out['postmortemUpdatedBy'] = $this->postmortemUpdatedBy;
+        }
+        if ($this->quiet !== null) {
+            $out['quiet'] = $this->quiet;
         }
         if ($this->resolvedAt !== null) {
             $out['resolvedAt'] = $this->resolvedAt;

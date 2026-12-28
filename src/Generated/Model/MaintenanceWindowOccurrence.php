@@ -14,6 +14,8 @@ use SolidPing\Model;
 final class MaintenanceWindowOccurrence extends Model
 {
     /**
+     * null for an open-ended occurrence.
+     *
      * @var string|null
      */
     public ?string $endAt = null;

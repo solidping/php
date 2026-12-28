@@ -69,6 +69,7 @@ final class CheckListItem extends Model
     public const string TYPE_RABBITMQ = 'rabbitmq';
     public const string TYPE_RDP = 'rdp';
     public const string TYPE_REDIS = 'redis';
+    public const string TYPE_REPUTATION = 'reputation';
     public const string TYPE_SFTP = 'sftp';
     public const string TYPE_SIP = 'sip';
     public const string TYPE_SLEEP = 'sleep';
@@ -83,6 +84,19 @@ final class CheckListItem extends Model
     public const string TYPE_VENDOR_STATUS = 'vendor-status';
     public const string TYPE_VNC = 'vnc';
     public const string TYPE_WEBSOCKET = 'websocket';
+
+    /**
+     * @var CheckAgent|null
+     */
+    public ?CheckAgent $agent = null;
+
+    /**
+     * The one agent of the private location the check runs on, absent for any agent. No other agent
+     * takes over when it is offline: the check then shows no data.
+     *
+     * @var string|null
+     */
+    public ?string $agentUid = null;
 
     /**
      * Whether the caller may edit the check: true for the user role and above, and for a viewer whose
@@ -168,8 +182,9 @@ final class CheckListItem extends Model
     public ?int $degradedFailuresWindow = null;
 
     /**
-     * Degraded detection, slow rule: fires when this many of the last `degradedSlowWindow` successful
-     * probes took longer than `slowThresholdMs`. 0 = off. Always the resolved value, never null.
+     * Degraded detection, slow rule: fires when this many of the last `degradedSlowWindow` countable
+     * probes were slow: successful, and longer than `slowThresholdMs` or than usual (`slowAuto`). 0 =
+     * off. Always the resolved value, never null.
      *
      * @var int|null
      */
@@ -341,6 +356,17 @@ final class CheckListItem extends Model
     public ?string $placement = null;
 
     /**
+     * The check alerts without a listed incident: a failure and a recovery still notify its channels,
+     * but its incidents are quiet. They are left out of the default incident list and the insights,
+     * never escalate, never send a reminder and are never published on a status page. Availability
+     * still counts them. The dashboard shows the opposite, "Create incidents automatically". Applies
+     * from the next incident, an open one keeps its kind.
+     *
+     * @var bool|null
+     */
+    public ?bool $quietIncidents = null;
+
+    /**
      * Automatic placement only — how many regions run the check. Null for a pinned check.
      *
      * @var int|null
@@ -429,8 +455,28 @@ final class CheckListItem extends Model
     public ?CheckScheduling $scheduling = null;
 
     /**
-     * Response time above which a successful probe counts as slow, in milliseconds. 0 = the slow rule
-     * is off. There is no auto-baselining; around 2x the observed p95 is the usual starting point.
+     * The automatic form of the slow rule, since v0.79: a probe counts as slow when it took much
+     * longer than the usual response time of its own region over the last 24 hours, more than `max(4 x
+     * usual, usual + 1000 ms)`. No threshold to choose. New checks are on; every check that predates
+     * the field is off. Never set together with a `slowThresholdMs` above 0.
+     *
+     * @var bool|null
+     */
+    public ?bool $slowAuto = null;
+
+    /**
+     * What the automatic slow rule currently compares each region with. Read-only, refreshed about
+     * once an hour. Empty while learning (a region needs 20 successful probes in the last 24 hours)
+     * and when `slowAuto` is false.
+     *
+     * @var list<SlowBaselineRegion>|null
+     */
+    public ?array $slowBaseline = null;
+
+    /**
+     * Response time above which a successful probe counts as slow, in milliseconds: the fixed form of
+     * the slow rule. 0 = no fixed threshold, so the slow rule is off unless `slowAuto` is true. Around
+     * 2x the observed p95 is the usual starting point.
      *
      * @var int|null
      */
@@ -509,7 +555,7 @@ final class CheckListItem extends Model
      * mongodb, mssql, oracle, clickhouse, grpc, kafka, mqtt, mqtt-listen, a2s, minecraft, rabbitmq,
      * snmp, docker, systemd, host, browser, freebox_line, dnsbl, sip, kubernetes, ntp, rdp, vnc,
      * socks5, prometheus, private-location, crawl, health, vendor-status, sleep, lan-scan,
-     * pterodactyl.
+     * pterodactyl, reputation.
      *
      * @var string|null
      */
@@ -538,6 +584,18 @@ final class CheckListItem extends Model
     {
         $m = new self();
         $extra = $data;
+
+        $v = $data['agent'] ?? null;
+        if (\is_array($v)) {
+            $m->agent = CheckAgent::fromArray($v);
+            unset($extra['agent']);
+        }
+
+        $v = $data['agentUid'] ?? null;
+        if (\is_string($v)) {
+            $m->agentUid = $v;
+            unset($extra['agentUid']);
+        }
 
         $v = $data['canEdit'] ?? null;
         if (\is_bool($v)) {
@@ -714,6 +772,12 @@ final class CheckListItem extends Model
             unset($extra['placement']);
         }
 
+        $v = $data['quietIncidents'] ?? null;
+        if (\is_bool($v)) {
+            $m->quietIncidents = $v;
+            unset($extra['quietIncidents']);
+        }
+
         $v = $data['regionCount'] ?? null;
         if (\is_int($v)) {
             $m->regionCount = $v;
@@ -782,6 +846,19 @@ final class CheckListItem extends Model
         if (\is_array($v)) {
             $m->scheduling = CheckScheduling::fromArray($v);
             unset($extra['scheduling']);
+        }
+
+        $v = $data['slowAuto'] ?? null;
+        if (\is_bool($v)) {
+            $m->slowAuto = $v;
+            unset($extra['slowAuto']);
+        }
+
+        $v = $data['slowBaseline'] ?? null;
+        if (self::isListOf($v, 'is_array')) {
+            /** @var list<array<mixed>> $v */
+            $m->slowBaseline = array_map(static fn(array $x): SlowBaselineRegion => SlowBaselineRegion::fromArray($x), $v);
+            unset($extra['slowBaseline']);
         }
 
         $v = $data['slowThresholdMs'] ?? null;
@@ -872,6 +949,12 @@ final class CheckListItem extends Model
     {
         $out = [];
 
+        if ($this->agent !== null) {
+            $out['agent'] = $this->agent->toArray();
+        }
+        if ($this->agentUid !== null) {
+            $out['agentUid'] = $this->agentUid;
+        }
         if ($this->canEdit !== null) {
             $out['canEdit'] = $this->canEdit;
         }
@@ -959,6 +1042,9 @@ final class CheckListItem extends Model
         if ($this->placement !== null) {
             $out['placement'] = $this->placement;
         }
+        if ($this->quietIncidents !== null) {
+            $out['quietIncidents'] = $this->quietIncidents;
+        }
         if ($this->regionCount !== null) {
             $out['regionCount'] = $this->regionCount;
         }
@@ -991,6 +1077,12 @@ final class CheckListItem extends Model
         }
         if ($this->scheduling !== null) {
             $out['scheduling'] = $this->scheduling->toArray();
+        }
+        if ($this->slowAuto !== null) {
+            $out['slowAuto'] = $this->slowAuto;
+        }
+        if ($this->slowBaseline !== null) {
+            $out['slowBaseline'] = array_map(static fn(SlowBaselineRegion $x): array => $x->toArray(), $this->slowBaseline);
         }
         if ($this->slowThresholdMs !== null) {
             $out['slowThresholdMs'] = $this->slowThresholdMs;

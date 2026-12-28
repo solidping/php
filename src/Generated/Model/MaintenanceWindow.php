@@ -29,6 +29,9 @@ final class MaintenanceWindow extends Model
     public ?string $description = null;
 
     /**
+     * When the window ends. null means open-ended (runs until ended manually; one-time windows only,
+     * via the end endpoint).
+     *
      * @var string|null
      */
     public ?string $endAt = null;
