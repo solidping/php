@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=solidping/solidping
 SOLIDPING_VERSION = v0.78.1
 
-SOLIDPING_IMAGE = ghcr.io/fclairamb/solidping:$(SOLIDPING_VERSION:v%=%)
+SOLIDPING_IMAGE = ghcr.io/solidping/solidping:$(SOLIDPING_VERSION:v%=%)
 TEST_PORT ?= 4000
 TEST_CONTAINER = solidping-php-test
 

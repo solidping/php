@@ -49,7 +49,7 @@ jobs:
         php: ["8.4", "8.5"]
     services:
       solidping:
-        image: ghcr.io/fclairamb/solidping:${{ needs.version.outputs.image-tag }}
+        image: ghcr.io/solidping/solidping:${{ needs.version.outputs.image-tag }}
         env:
           SP_RUN_MODE: test
         ports:
