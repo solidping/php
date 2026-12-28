@@ -5,7 +5,12 @@
 
 ### Features
 
-* **api:** update dependency solidping/solidping to v0.79.0 ([#53](https://github.com/solidping/php/issues/53)) ([adb1dab](https://github.com/solidping/php/commit/adb1dab10e09fcf1ff9c3cedc5ad39ec7d4c7131))
+* **api:** SDK now tracks SolidPing v0.79.0 ([#53](https://github.com/solidping/php/issues/53)) ([adb1dab](https://github.com/solidping/php/commit/adb1dab10e09fcf1ff9c3cedc5ad39ec7d4c7131))
+  * **Slowness detection:** `slowAuto` on checks (`Check`, `CheckListItem`, `CreateCheckRequest`, `UpdateCheckRequest`) counts a probe as slow when it takes much longer than usual for its region, with no threshold to choose; `slowBaseline` (`SlowBaselineRegion`) gives what each region is compared with. SolidPing turns it on for new checks created without a `slowThresholdMs`
+  * **Quiet incidents:** `quietIncidents` on checks alerts without creating a visible incident; `IncidentDetail` says when an incident is one of those (`quiet`), and `listIncidents` gains a `quiet` filter
+  * **Private locations:** `agentUid` on checks runs a check on one chosen agent of its private location; `Check` and `CheckListItem` expose that agent (`agent`: `CheckAgent`), and `listChecks` gains an `agentUid` filter
+  * **Maintenance windows:** `endAt` is optional when creating a one-time window (open-ended), and `null` clears it on update
+  * **Check types:** new `reputation` type (`Check::TYPE_REPUTATION`)
 
 ## [0.19.0](https://github.com/solidping/php/compare/v0.18.0...v0.19.0) (2026-12-26)
 
