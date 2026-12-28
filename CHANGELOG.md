@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/solidping/php/compare/v0.19.0...v0.20.0) (2026-12-28)
+
+
+### Features
+
+* **api:** update dependency solidping/solidping to v0.79.0 ([#53](https://github.com/solidping/php/issues/53)) ([adb1dab](https://github.com/solidping/php/commit/adb1dab10e09fcf1ff9c3cedc5ad39ec7d4c7131))
+
 ## [0.19.0](https://github.com/solidping/php/compare/v0.18.0...v0.19.0) (2026-12-26)
 
 
