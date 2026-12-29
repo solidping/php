@@ -215,7 +215,8 @@ final class UpdateCheckRequest extends Model
     /**
      * A non-empty list pins the check to exactly these regions. An empty list puts the check back on
      * the default placement (automatic, unless the organization's `default_regions` names a private
-     * location). Omit to leave the placement alone.
+     * location). Omit to leave the placement alone. A check that runs in a private location only
+     * becomes automatic with an empty list and `placement: auto` together.
      *
      * @var list<string>|null
      */
