@@ -1,5 +1,5 @@
-# renovate: datasource=github-releases depName=solidping/solidping
-SOLIDPING_VERSION = v0.80.0
+# SOLIDPING_VERSION, bumped by Renovate.
+include openapi/version.mk
 
 SOLIDPING_IMAGE = ghcr.io/solidping/solidping:$(SOLIDPING_VERSION:v%=%)
 TEST_PORT ?= 4000

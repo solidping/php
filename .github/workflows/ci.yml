@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  # The SolidPing server image is the one of SOLIDPING_VERSION in the Makefile. `services:` cannot
+  # The SolidPing server image is the one of SOLIDPING_VERSION in openapi/version.mk. `services:` cannot
   # read a file, so this job reads it and hands it over.
   version:
     name: SolidPing version
@@ -21,7 +21,7 @@ jobs:
       - id: read
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^SOLIDPING_VERSION *= *//p' Makefile)"
+          version="$(sed -n 's/^SOLIDPING_VERSION *= *//p' openapi/version.mk)"
           echo "tag=${version#v}" >> "$GITHUB_OUTPUT"
 
   lint:

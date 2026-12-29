@@ -62,7 +62,7 @@
       "package-name": "solidping/solidping",
       "initial-version": "0.1.0",
       "exclude-paths": [
-        "Makefile"
+        "openapi"
       ],
       "extra-files": [
         "src/Client.php"

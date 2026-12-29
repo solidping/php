@@ -40,7 +40,7 @@ jobs:
             echo "No generated change: the PR is only the version bump."
             exit 0
           fi
-          version="$(sed -n 's/^SOLIDPING_VERSION *= *//p' Makefile)"
+          version="$(sed -n 's/^SOLIDPING_VERSION *= *//p' openapi/version.mk)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/Generated

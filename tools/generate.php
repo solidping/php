@@ -607,7 +607,7 @@ final class SdkGenerator
 
     private function header(): string
     {
-        // No SolidPing version here (it is SOLIDPING_VERSION in the Makefile): a SolidPing release that
+        // No SolidPing version here (it is SOLIDPING_VERSION in openapi/version.mk): a SolidPing release that
         // keeps the API unchanged must leave the generated files unchanged, so that it ships no SDK release.
         return "<?php\n\n// Generated from openapi.yaml. Do not edit by hand: run \"make generate\".\n\ndeclare(strict_types=1);\n\n";
     }
