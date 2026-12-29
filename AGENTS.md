@@ -10,7 +10,7 @@ generation pipeline, Makefile and CI layout where the language allows it.
 ## Rules
 
 - Models and operations are generated from SolidPing's `openapi.yaml`, downloaded at the tag in
-  `Makefile` (`SOLIDPING_VERSION`, bumped by Renovate). The client, resource attributes,
+  `openapi/version.mk` (`SOLIDPING_VERSION`, bumped by Renovate). The client, resource attributes,
   pagination, retries and errors are a thin hand-written layer on top. Generated code is
   committed and never edited by hand: change the generator or its config, then regenerate.
 - PHP 8.4 minimum. CI tests the minimum and the latest version.
@@ -20,7 +20,8 @@ generation pipeline, Makefile and CI layout where the language allows it.
 - Own semver, own changelog, release-please (`release-type: simple`). `composer.json` has no
   `version` field: Packagist reads the tags. PR titles are conventional commits.
 - A SolidPing bump releases the SDK only when the generated code changes: release-please ignores
-  commits that touch only `Makefile` (`exclude-paths`), and the generated headers carry no SolidPing
+  commits that touch only `openapi/` (`exclude-paths`, which matches directories, never a single
+  file: keep the version in `openapi/version.mk`), and the generated headers carry no SolidPing
   version. Never put the server version in a generated file.
 
 ## Layout
