@@ -5,7 +5,8 @@
 
 ### Features
 
-* **api:** update dependency solidping/solidping to v0.79.1 ([#55](https://github.com/solidping/php/issues/55)) ([40e8fe0](https://github.com/solidping/php/commit/40e8fe0c5e501f0334e1dd21b180fdda330aa7ab))
+* **api:** SDK now tracks SolidPing v0.79.1 (no new endpoint, model or field since v0.79.0) ([#55](https://github.com/solidping/php/issues/55)) ([40e8fe0](https://github.com/solidping/php/commit/40e8fe0c5e501f0334e1dd21b180fdda330aa7ab))
+  * **Private locations:** the documentation of `UpdateCheckRequest::$regions` now says how to make a check that runs in a private location automatic: send an empty `regions` list together with `placement: auto`
 
 ## [0.20.0](https://github.com/solidping/php/compare/v0.19.0...v0.20.0) (2026-12-28)
 
