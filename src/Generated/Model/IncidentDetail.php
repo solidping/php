@@ -93,16 +93,17 @@ final class IncidentDetail extends Model
 
     /**
      * Snapshot of the failing result captured at incident open/reopen: `failure_reason` (string),
-     * `first_result` (object — resultUid/status/region/duration/periodStart/output), and, after a
-     * relapse, `last_failure` (same shape as `first_result`). `failureResponse` (object) is present
-     * only for HTTP checks with `capture_failure_response` enabled that failed AFTER receiving a
-     * response: what the probe saw at the incident's current onset — `url`, `statusLine`,
-     * `statusCode`, `headers` (sensitive values replaced with `[redacted]`; request headers are never
-     * captured), `body` (16 KiB cap, with `truncated` and the original `contentLength`),
-     * `contentType`, `bodyBytes`, `bodySha256`, `binary` (true when only metadata was kept),
-     * `capturedAt`, `remoteAddr` and `region`. It is overwritten on reopen, and dropped when the new
-     * onset has no capture. **This block is operator-only — it is never serialized onto a status
-     * page or a subscriber payload.**
+     * `first_result` (object — resultUid/status/region/duration/periodStart/output, plus
+     * agentUid/agentName when a private location agent ran it, the name being the one at that time),
+     * and, after a relapse, `last_failure` (same shape as `first_result`). `failureResponse` (object)
+     * is present only for HTTP checks with `capture_failure_response` enabled that failed AFTER
+     * receiving a response: what the probe saw at the incident's current onset — `url`,
+     * `statusLine`, `statusCode`, `headers` (sensitive values replaced with `[redacted]`; request
+     * headers are never captured), `body` (16 KiB cap, with `truncated` and the original
+     * `contentLength`), `contentType`, `bodyBytes`, `bodySha256`, `binary` (true when only metadata
+     * was kept), `capturedAt`, `remoteAddr` and `region`. It is overwritten on reopen, and dropped
+     * when the new onset has no capture. **This block is operator-only — it is never serialized onto
+     * a status page or a subscriber payload.**
      *
      * @var array<mixed>|null
      */
