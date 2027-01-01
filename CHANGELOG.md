@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.0](https://github.com/solidping/php/compare/v0.22.0...v0.23.0) (2027-01-01)
+
+
+### Features
+
+* **api:** SDK now tracks SolidPing v0.81.0 (no new endpoint, model or field since v0.80.0) ([#60](https://github.com/solidping/php/issues/60)) ([178dd8a](https://github.com/solidping/php/commit/178dd8ac0bc6d1154237cbb5562097673cecaff5))
+  * **Private locations:** the documentation of `IncidentDetail::$details` now says that `first_result` and `last_failure` name the agent that ran the check (`agentUid` / `agentName`) when it ran in a private location
+
 ## [0.22.0](https://github.com/solidping/php/compare/v0.21.0...v0.22.0) (2026-12-29)
 
 
