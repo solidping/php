@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.24.0](https://github.com/solidping/php/compare/v0.23.0...v0.24.0) (2027-01-02)
+
+
+### Features
+
+* **api:** SDK now tracks SolidPing v0.82.0 ([#62](https://github.com/solidping/php/issues/62)) ([0a19010](https://github.com/solidping/php/commit/0a1901051695ed852748bafd4426a2dd4d6ca242))
+  * **Heartbeats on a schedule:** `schedule` (`CheckSchedule`: `cron` and `timezone`) on checks (`Check`, `CheckListItem`, `CreateCheckRequest`, `UpdateCheckRequest`) expects a job at the times of a cron expression instead of every `period`; `graceSeconds` says how late a signal may be, and `maxRunSeconds` how long a run may last, before the alert
+  * **Heartbeat state:** `heartbeat` (`CheckHeartbeat`) on `Check` and `CheckListItem` gives the last signal, when the next one is expected, the deadline, and the start of the run in progress
+  * **Incidents from other tools:** `IncidentDetail` names the alert source that opened an incident (`alertSource`), and says how it was closed (`resolutionType`) and by whom (`resolvedBy`); `listIncidents` gains an `integrationUid` filter
+  * **Channels:** `slug` can be set when creating a channel
+
 ## [0.23.0](https://github.com/solidping/php/compare/v0.22.0...v0.23.0) (2027-01-01)
 
 
