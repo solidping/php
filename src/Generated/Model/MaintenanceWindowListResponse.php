@@ -26,7 +26,7 @@ final class MaintenanceWindowListResponse extends Model
         $v = $data['data'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->data = array_map(static fn(array $x): MaintenanceWindow => MaintenanceWindow::fromArray($x), $v);
+            $m->data = \array_map(static fn(array $x): MaintenanceWindow => MaintenanceWindow::fromArray($x), $v);
             unset($extra['data']);
         }
 
@@ -40,7 +40,7 @@ final class MaintenanceWindowListResponse extends Model
         $out = [];
 
         if ($this->data !== null) {
-            $out['data'] = array_map(static fn(MaintenanceWindow $x): array => $x->toArray(), $this->data);
+            $out['data'] = \array_map(static fn(MaintenanceWindow $x): array => $x->toArray(), $this->data);
         }
 
         return array_merge($out, $this->unknownFields);

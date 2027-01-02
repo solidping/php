@@ -271,6 +271,21 @@ final class CheckListItem extends Model
     public ?int $flappingWindowSeconds = null;
 
     /**
+     * Heartbeat only: how long an expected signal may be late before the alert. With a schedule or a
+     * grace time the incident opens at the end of the grace and closes at the first good signal, so
+     * `confirmationPeriodSeconds` and `recoveryPeriodSeconds` are 0 and any other value is refused.
+     * With a schedule it must be shorter than the shortest time between two occurrences.
+     *
+     * @var int|null
+     */
+    public ?int $graceSeconds = null;
+
+    /**
+     * @var CheckHeartbeat|null
+     */
+    public ?CheckHeartbeat $heartbeat = null;
+
+    /**
      * Whether this check is internal (hidden from default listings). READ-ONLY: `internal` marks
      * server-created plumbing (worker self-stat checks) and is what exempts a check from `maxChecks`,
      * from the checks-per-minute demand figure and from the per-org execution rate limit. A create,
@@ -331,6 +346,13 @@ final class CheckListItem extends Model
      * @var int|null
      */
     public ?int $maxRecoveryMultiplier = null;
+
+    /**
+     * Heartbeat only: how long a run may last after its `running` signal before the alert.
+     *
+     * @var int|null
+     */
+    public ?int $maxRunSeconds = null;
 
     /**
      * @var string|null
@@ -448,6 +470,14 @@ final class CheckListItem extends Model
      * @var string|null
      */
     public ?string $sampleState = null;
+
+    /**
+     * When the job of a heartbeat runs, instead of `period`. Absent for a heartbeat at a regular
+     * interval and for every other type.
+     *
+     * @var CheckSchedule|null
+     */
+    public ?CheckSchedule $schedule = null;
 
     /**
      * @var CheckScheduling|null
@@ -711,6 +741,18 @@ final class CheckListItem extends Model
             unset($extra['flappingWindowSeconds']);
         }
 
+        $v = $data['graceSeconds'] ?? null;
+        if (\is_int($v)) {
+            $m->graceSeconds = $v;
+            unset($extra['graceSeconds']);
+        }
+
+        $v = $data['heartbeat'] ?? null;
+        if (\is_array($v)) {
+            $m->heartbeat = CheckHeartbeat::fromArray($v);
+            unset($extra['heartbeat']);
+        }
+
         $v = $data['internal'] ?? null;
         if (\is_bool($v)) {
             $m->internal = $v;
@@ -754,6 +796,12 @@ final class CheckListItem extends Model
             unset($extra['maxRecoveryMultiplier']);
         }
 
+        $v = $data['maxRunSeconds'] ?? null;
+        if (\is_int($v)) {
+            $m->maxRunSeconds = $v;
+            unset($extra['maxRunSeconds']);
+        }
+
         $v = $data['name'] ?? null;
         if (\is_string($v)) {
             $m->name = $v;
@@ -787,7 +835,7 @@ final class CheckListItem extends Model
         $v = $data['regionFreshness'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->regionFreshness = array_map(static fn(array $x): RegionFreshness => RegionFreshness::fromArray($x), $v);
+            $m->regionFreshness = \array_map(static fn(array $x): RegionFreshness => RegionFreshness::fromArray($x), $v);
             unset($extra['regionFreshness']);
         }
 
@@ -807,7 +855,7 @@ final class CheckListItem extends Model
         $v = $data['regionWarnings'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->regionWarnings = array_map(static fn(array $x): ValidationErrorField => ValidationErrorField::fromArray($x), $v);
+            $m->regionWarnings = \array_map(static fn(array $x): ValidationErrorField => ValidationErrorField::fromArray($x), $v);
             unset($extra['regionWarnings']);
         }
 
@@ -842,6 +890,12 @@ final class CheckListItem extends Model
             unset($extra['sampleState']);
         }
 
+        $v = $data['schedule'] ?? null;
+        if (\is_array($v)) {
+            $m->schedule = CheckSchedule::fromArray($v);
+            unset($extra['schedule']);
+        }
+
         $v = $data['scheduling'] ?? null;
         if (\is_array($v)) {
             $m->scheduling = CheckScheduling::fromArray($v);
@@ -857,7 +911,7 @@ final class CheckListItem extends Model
         $v = $data['slowBaseline'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->slowBaseline = array_map(static fn(array $x): SlowBaselineRegion => SlowBaselineRegion::fromArray($x), $v);
+            $m->slowBaseline = \array_map(static fn(array $x): SlowBaselineRegion => SlowBaselineRegion::fromArray($x), $v);
             unset($extra['slowBaseline']);
         }
 
@@ -936,7 +990,7 @@ final class CheckListItem extends Model
         $v = $data['warnings'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->warnings = array_map(static fn(array $x): ValidationErrorField => ValidationErrorField::fromArray($x), $v);
+            $m->warnings = \array_map(static fn(array $x): ValidationErrorField => ValidationErrorField::fromArray($x), $v);
             unset($extra['warnings']);
         }
 
@@ -1012,6 +1066,12 @@ final class CheckListItem extends Model
         if ($this->flappingWindowSeconds !== null) {
             $out['flappingWindowSeconds'] = $this->flappingWindowSeconds;
         }
+        if ($this->graceSeconds !== null) {
+            $out['graceSeconds'] = $this->graceSeconds;
+        }
+        if ($this->heartbeat !== null) {
+            $out['heartbeat'] = $this->heartbeat->toArray();
+        }
         if ($this->internal !== null) {
             $out['internal'] = $this->internal;
         }
@@ -1033,6 +1093,9 @@ final class CheckListItem extends Model
         if ($this->maxRecoveryMultiplier !== null) {
             $out['maxRecoveryMultiplier'] = $this->maxRecoveryMultiplier;
         }
+        if ($this->maxRunSeconds !== null) {
+            $out['maxRunSeconds'] = $this->maxRunSeconds;
+        }
         if ($this->name !== null) {
             $out['name'] = $this->name;
         }
@@ -1049,7 +1112,7 @@ final class CheckListItem extends Model
             $out['regionCount'] = $this->regionCount;
         }
         if ($this->regionFreshness !== null) {
-            $out['regionFreshness'] = array_map(static fn(RegionFreshness $x): array => $x->toArray(), $this->regionFreshness);
+            $out['regionFreshness'] = \array_map(static fn(RegionFreshness $x): array => $x->toArray(), $this->regionFreshness);
         }
         if ($this->regionPool !== null) {
             $out['regionPool'] = $this->regionPool;
@@ -1058,7 +1121,7 @@ final class CheckListItem extends Model
             $out['regionSpread'] = $this->regionSpread;
         }
         if ($this->regionWarnings !== null) {
-            $out['regionWarnings'] = array_map(static fn(ValidationErrorField $x): array => $x->toArray(), $this->regionWarnings);
+            $out['regionWarnings'] = \array_map(static fn(ValidationErrorField $x): array => $x->toArray(), $this->regionWarnings);
         }
         if ($this->regionalIssue !== null) {
             $out['regionalIssue'] = $this->regionalIssue->toArray();
@@ -1075,6 +1138,9 @@ final class CheckListItem extends Model
         if ($this->sampleState !== null) {
             $out['sampleState'] = $this->sampleState;
         }
+        if ($this->schedule !== null) {
+            $out['schedule'] = $this->schedule->toArray();
+        }
         if ($this->scheduling !== null) {
             $out['scheduling'] = $this->scheduling->toArray();
         }
@@ -1082,7 +1148,7 @@ final class CheckListItem extends Model
             $out['slowAuto'] = $this->slowAuto;
         }
         if ($this->slowBaseline !== null) {
-            $out['slowBaseline'] = array_map(static fn(SlowBaselineRegion $x): array => $x->toArray(), $this->slowBaseline);
+            $out['slowBaseline'] = \array_map(static fn(SlowBaselineRegion $x): array => $x->toArray(), $this->slowBaseline);
         }
         if ($this->slowThresholdMs !== null) {
             $out['slowThresholdMs'] = $this->slowThresholdMs;
@@ -1121,7 +1187,7 @@ final class CheckListItem extends Model
             $out['updatedAt'] = $this->updatedAt;
         }
         if ($this->warnings !== null) {
-            $out['warnings'] = array_map(static fn(ValidationErrorField $x): array => $x->toArray(), $this->warnings);
+            $out['warnings'] = \array_map(static fn(ValidationErrorField $x): array => $x->toArray(), $this->warnings);
         }
 
         return array_merge($out, $this->unknownFields);

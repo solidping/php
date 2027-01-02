@@ -128,7 +128,7 @@ final class StatusPageSection extends Model
         $v = $data['resources'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->resources = array_map(static fn(array $x): StatusPageResource => StatusPageResource::fromArray($x), $v);
+            $m->resources = \array_map(static fn(array $x): StatusPageResource => StatusPageResource::fromArray($x), $v);
             unset($extra['resources']);
         }
 
@@ -205,7 +205,7 @@ final class StatusPageSection extends Model
             $out['position'] = $this->position;
         }
         if ($this->resources !== null) {
-            $out['resources'] = array_map(static fn(StatusPageResource $x): array => $x->toArray(), $this->resources);
+            $out['resources'] = \array_map(static fn(StatusPageResource $x): array => $x->toArray(), $this->resources);
         }
         if ($this->selector !== null) {
             $out['selector'] = $this->selector->toArray();

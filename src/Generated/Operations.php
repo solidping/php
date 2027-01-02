@@ -185,7 +185,7 @@ final class Operations
             'method' => 'GET',
             'path' => '/api/v1/orgs/{org}/incidents',
             'pathParams' => [],
-            'queryParams' => ['checkUid', 'cursor', 'kind', 'order', 'quiet', 'size', 'state', 'with'],
+            'queryParams' => ['checkUid', 'cursor', 'integrationUid', 'kind', 'order', 'quiet', 'size', 'state', 'with'],
             'request' => null,
             'response' => Model\IncidentListResponse::class,
             'item' => Model\IncidentDetail::class,

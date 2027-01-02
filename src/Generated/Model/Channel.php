@@ -52,8 +52,8 @@ final class Channel extends Model
      * True when credential settings were masked because the caller is not an org admin: webhook URLs
      * (`settings.webhook_url` of discord, googlechat, mattermost, msteams and slack-webhook,
      * `settings.url` of webhook) keep only their scheme and host (`https://hooks.slack.com/…`), and
-     * webhook header values and signing secrets become `…`. Absent for admins, owners and super
-     * admins, who get the stored values.
+     * webhook header values, signing secrets and the token of an alert source (`settings.token` of
+     * alerts) become `…`. Absent for admins, owners and super admins, who get the stored values.
      *
      * @var bool|null
      */
@@ -87,14 +87,16 @@ final class Channel extends Model
     public ?array $settingsPrivateKeys = null;
 
     /**
-     * Optional per-organization-unique manifest key set by `sp apply`.
+     * Optional per-organization-unique manifest key set by `sp apply`. An integration of type `alerts`
+     * always has one: it is part of the address the other tool posts to, and the server makes it from
+     * the name.
      *
      * @var string|null
      */
     public ?string $slug = null;
 
     /**
-     * Integration type (slack, discord, webhook, email, otlp-logs, syslog, ...)
+     * Integration type (slack, discord, webhook, email, otlp-logs, syslog, alerts, ...)
      *
      * @var string|null
      */

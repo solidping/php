@@ -141,7 +141,7 @@ final class StatusUpdatePublic extends Model
         $v = $data['translations'] ?? null;
         if (self::isMapOf($v, 'is_array')) {
             /** @var array<string, array<mixed>> $v */
-            $m->translations = array_map(static fn(array $x): TranslationEntry => TranslationEntry::fromArray($x), $v);
+            $m->translations = \array_map(static fn(array $x): TranslationEntry => TranslationEntry::fromArray($x), $v);
             unset($extra['translations']);
         }
 
@@ -191,7 +191,7 @@ final class StatusUpdatePublic extends Model
             $out['titleI18n'] = $this->titleI18n->toArray();
         }
         if ($this->translations !== null) {
-            $out['translations'] = array_map(static fn(TranslationEntry $x): array => $x->toArray(), $this->translations);
+            $out['translations'] = \array_map(static fn(TranslationEntry $x): array => $x->toArray(), $this->translations);
         }
         if ($this->uid !== null) {
             $out['uid'] = $this->uid;
