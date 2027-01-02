@@ -104,7 +104,7 @@ final class PublicIncident extends Model
         $v = $data['components'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->components = array_map(static fn(array $x): PublicComponentImpact => PublicComponentImpact::fromArray($x), $v);
+            $m->components = \array_map(static fn(array $x): PublicComponentImpact => PublicComponentImpact::fromArray($x), $v);
             unset($extra['components']);
         }
 
@@ -147,7 +147,7 @@ final class PublicIncident extends Model
         $v = $data['translations'] ?? null;
         if (self::isMapOf($v, 'is_array')) {
             /** @var array<string, array<mixed>> $v */
-            $m->translations = array_map(static fn(array $x): TranslationEntry => TranslationEntry::fromArray($x), $v);
+            $m->translations = \array_map(static fn(array $x): TranslationEntry => TranslationEntry::fromArray($x), $v);
             unset($extra['translations']);
         }
 
@@ -160,7 +160,7 @@ final class PublicIncident extends Model
         $v = $data['updates'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->updates = array_map(static fn(array $x): PublicIncidentUpdate => PublicIncidentUpdate::fromArray($x), $v);
+            $m->updates = \array_map(static fn(array $x): PublicIncidentUpdate => PublicIncidentUpdate::fromArray($x), $v);
             unset($extra['updates']);
         }
 
@@ -177,7 +177,7 @@ final class PublicIncident extends Model
             $out['affectedResources'] = $this->affectedResources;
         }
         if ($this->components !== null) {
-            $out['components'] = array_map(static fn(PublicComponentImpact $x): array => $x->toArray(), $this->components);
+            $out['components'] = \array_map(static fn(PublicComponentImpact $x): array => $x->toArray(), $this->components);
         }
         if ($this->resolvedAt !== null) {
             $out['resolvedAt'] = $this->resolvedAt;
@@ -198,13 +198,13 @@ final class PublicIncident extends Model
             $out['titleI18n'] = $this->titleI18n->toArray();
         }
         if ($this->translations !== null) {
-            $out['translations'] = array_map(static fn(TranslationEntry $x): array => $x->toArray(), $this->translations);
+            $out['translations'] = \array_map(static fn(TranslationEntry $x): array => $x->toArray(), $this->translations);
         }
         if ($this->uid !== null) {
             $out['uid'] = $this->uid;
         }
         if ($this->updates !== null) {
-            $out['updates'] = array_map(static fn(PublicIncidentUpdate $x): array => $x->toArray(), $this->updates);
+            $out['updates'] = \array_map(static fn(PublicIncidentUpdate $x): array => $x->toArray(), $this->updates);
         }
 
         return array_merge($out, $this->unknownFields);

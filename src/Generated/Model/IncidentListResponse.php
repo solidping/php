@@ -31,7 +31,7 @@ final class IncidentListResponse extends Model
         $v = $data['data'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->data = array_map(static fn(array $x): IncidentDetail => IncidentDetail::fromArray($x), $v);
+            $m->data = \array_map(static fn(array $x): IncidentDetail => IncidentDetail::fromArray($x), $v);
             unset($extra['data']);
         }
 
@@ -51,7 +51,7 @@ final class IncidentListResponse extends Model
         $out = [];
 
         if ($this->data !== null) {
-            $out['data'] = array_map(static fn(IncidentDetail $x): array => $x->toArray(), $this->data);
+            $out['data'] = \array_map(static fn(IncidentDetail $x): array => $x->toArray(), $this->data);
         }
         if ($this->pagination !== null) {
             $out['pagination'] = $this->pagination->toArray();

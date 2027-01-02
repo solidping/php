@@ -52,6 +52,14 @@ final class IncidentDetail extends Model
     public ?IncidentActor $acknowledgedByActor = null;
 
     /**
+     * The alert source (integration of type `alerts`) that opened the incident, still named once
+     * deleted. Null when a check or a person opened it.
+     *
+     * @var array<mixed>|null
+     */
+    public ?array $alertSource = null;
+
+    /**
      * Evidence blobs attached to this incident (spec 2026-08-21-01). Present on the DETAIL endpoint
      * only — the list endpoint never populates it. Today the only kind is `screenshot`: the image a
      * browser check captured when the incident opened or reopened, for checks with the browser
@@ -92,18 +100,19 @@ final class IncidentDetail extends Model
     public ?string $description = null;
 
     /**
-     * Snapshot of the failing result captured at incident open/reopen: `failure_reason` (string),
-     * `first_result` (object — resultUid/status/region/duration/periodStart/output, plus
-     * agentUid/agentName when a private location agent ran it, the name being the one at that time),
-     * and, after a relapse, `last_failure` (same shape as `first_result`). `failureResponse` (object)
-     * is present only for HTTP checks with `capture_failure_response` enabled that failed AFTER
-     * receiving a response: what the probe saw at the incident's current onset — `url`,
-     * `statusLine`, `statusCode`, `headers` (sensitive values replaced with `[redacted]`; request
-     * headers are never captured), `body` (16 KiB cap, with `truncated` and the original
-     * `contentLength`), `contentType`, `bodyBytes`, `bodySha256`, `binary` (true when only metadata
-     * was kept), `capturedAt`, `remoteAddr` and `region`. It is overwritten on reopen, and dropped
-     * when the new onset has no capture. **This block is operator-only — it is never serialized onto
-     * a status page or a subscriber payload.**
+     * Snapshot of the failing result captured at incident open/reopen: `alerts`, `alertCount` and
+     * `externalUrl` on an incident of an alert source (the first 50 alerts of the group, how many it
+     * has, and the link to the tool); `failure_reason` (string), `first_result` (object —
+     * resultUid/status/region/duration/periodStart/output, plus agentUid/agentName when a private
+     * location agent ran it, the name being the one at that time), and, after a relapse,
+     * `last_failure` (same shape as `first_result`). `failureResponse` (object) is present only for
+     * HTTP checks with `capture_failure_response` enabled that failed AFTER receiving a response: what
+     * the probe saw at the incident's current onset — `url`, `statusLine`, `statusCode`, `headers`
+     * (sensitive values replaced with `[redacted]`; request headers are never captured), `body` (16
+     * KiB cap, with `truncated` and the original `contentLength`), `contentType`, `bodyBytes`,
+     * `bodySha256`, `binary` (true when only metadata was kept), `capturedAt`, `remoteAddr` and
+     * `region`. It is overwritten on reopen, and dropped when the new onset has no capture. **This
+     * block is operator-only — it is never serialized onto a status page or a subscriber payload.**
      *
      * @var array<mixed>|null
      */
@@ -171,9 +180,22 @@ final class IncidentDetail extends Model
     public ?bool $quiet = null;
 
     /**
+     * How a resolved incident closed: auto, manual, expired, escalated, disabled, check_deleted,
+     * check_disabled or source_removed (the alert source that opened it was deleted or disabled).
+     *
+     * @var string|null
+     */
+    public ?string $resolutionType = null;
+
+    /**
      * @var string|null
      */
     public ?string $resolvedAt = null;
+
+    /**
+     * @var string|null
+     */
+    public ?string $resolvedBy = null;
 
     /**
      * Declared incidents only. Known values: critical, major, minor.
@@ -184,7 +206,8 @@ final class IncidentDetail extends Model
 
     /**
      * Who opened the incident: `check` (the check pipeline, auto-resolved on recovery) or `declared`
-     * (a human, from Slack or the API; only a human resolves it). Known values: check, declared.
+     * (a human, from Slack or the API, or an alert source, then named by `alertSource`; only a person,
+     * or the source that opened it, resolves it). Known values: check, declared.
      *
      * @var string|null
      */
@@ -248,10 +271,16 @@ final class IncidentDetail extends Model
             unset($extra['acknowledgedByActor']);
         }
 
+        $v = $data['alertSource'] ?? null;
+        if (\is_array($v)) {
+            $m->alertSource = $v;
+            unset($extra['alertSource']);
+        }
+
         $v = $data['attachments'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->attachments = array_map(static fn(array $x): IncidentAttachment => IncidentAttachment::fromArray($x), $v);
+            $m->attachments = \array_map(static fn(array $x): IncidentAttachment => IncidentAttachment::fromArray($x), $v);
             unset($extra['attachments']);
         }
 
@@ -345,10 +374,22 @@ final class IncidentDetail extends Model
             unset($extra['quiet']);
         }
 
+        $v = $data['resolutionType'] ?? null;
+        if (\is_string($v)) {
+            $m->resolutionType = $v;
+            unset($extra['resolutionType']);
+        }
+
         $v = $data['resolvedAt'] ?? null;
         if (\is_string($v)) {
             $m->resolvedAt = $v;
             unset($extra['resolvedAt']);
+        }
+
+        $v = $data['resolvedBy'] ?? null;
+        if (\is_string($v)) {
+            $m->resolvedBy = $v;
+            unset($extra['resolvedBy']);
         }
 
         $v = $data['severity'] ?? null;
@@ -378,7 +419,7 @@ final class IncidentDetail extends Model
         $v = $data['targets'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->targets = array_map(static fn(array $x): IncidentTarget => IncidentTarget::fromArray($x), $v);
+            $m->targets = \array_map(static fn(array $x): IncidentTarget => IncidentTarget::fromArray($x), $v);
             unset($extra['targets']);
         }
 
@@ -418,8 +459,11 @@ final class IncidentDetail extends Model
         if ($this->acknowledgedByActor !== null) {
             $out['acknowledgedByActor'] = $this->acknowledgedByActor->toArray();
         }
+        if ($this->alertSource !== null) {
+            $out['alertSource'] = $this->alertSource;
+        }
         if ($this->attachments !== null) {
-            $out['attachments'] = array_map(static fn(IncidentAttachment $x): array => $x->toArray(), $this->attachments);
+            $out['attachments'] = \array_map(static fn(IncidentAttachment $x): array => $x->toArray(), $this->attachments);
         }
         if ($this->check !== null) {
             $out['check'] = $this->check->toArray();
@@ -466,8 +510,14 @@ final class IncidentDetail extends Model
         if ($this->quiet !== null) {
             $out['quiet'] = $this->quiet;
         }
+        if ($this->resolutionType !== null) {
+            $out['resolutionType'] = $this->resolutionType;
+        }
         if ($this->resolvedAt !== null) {
             $out['resolvedAt'] = $this->resolvedAt;
+        }
+        if ($this->resolvedBy !== null) {
+            $out['resolvedBy'] = $this->resolvedBy;
         }
         if ($this->severity !== null) {
             $out['severity'] = $this->severity;
@@ -482,7 +532,7 @@ final class IncidentDetail extends Model
             $out['state'] = $this->state;
         }
         if ($this->targets !== null) {
-            $out['targets'] = array_map(static fn(IncidentTarget $x): array => $x->toArray(), $this->targets);
+            $out['targets'] = \array_map(static fn(IncidentTarget $x): array => $x->toArray(), $this->targets);
         }
         if ($this->title !== null) {
             $out['title'] = $this->title;

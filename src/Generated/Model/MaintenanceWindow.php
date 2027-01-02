@@ -155,7 +155,7 @@ final class MaintenanceWindow extends Model
         $v = $data['nextOccurrences'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->nextOccurrences = array_map(static fn(array $x): MaintenanceWindowOccurrence => MaintenanceWindowOccurrence::fromArray($x), $v);
+            $m->nextOccurrences = \array_map(static fn(array $x): MaintenanceWindowOccurrence => MaintenanceWindowOccurrence::fromArray($x), $v);
             unset($extra['nextOccurrences']);
         }
 
@@ -251,7 +251,7 @@ final class MaintenanceWindow extends Model
             $out['managedBy'] = $this->managedBy;
         }
         if ($this->nextOccurrences !== null) {
-            $out['nextOccurrences'] = array_map(static fn(MaintenanceWindowOccurrence $x): array => $x->toArray(), $this->nextOccurrences);
+            $out['nextOccurrences'] = \array_map(static fn(MaintenanceWindowOccurrence $x): array => $x->toArray(), $this->nextOccurrences);
         }
         if ($this->notifySubscribers !== null) {
             $out['notifySubscribers'] = $this->notifySubscribers;

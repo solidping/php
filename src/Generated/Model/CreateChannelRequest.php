@@ -39,7 +39,15 @@ final class CreateChannelRequest extends Model
     public ?array $settings = null;
 
     /**
-     * Integration type (slack, discord, webhook, email, otlp-logs, syslog, ...)
+     * Optional, unique in the organization (409 when taken). Omitted for an integration of type
+     * `alerts`: made from the name.
+     *
+     * @var string|null
+     */
+    public ?string $slug = null;
+
+    /**
+     * Integration type (slack, discord, webhook, email, otlp-logs, syslog, alerts, ...)
      *
      * @var string|null
      */
@@ -80,6 +88,12 @@ final class CreateChannelRequest extends Model
             unset($extra['settings']);
         }
 
+        $v = $data['slug'] ?? null;
+        if (\is_string($v)) {
+            $m->slug = $v;
+            unset($extra['slug']);
+        }
+
         $v = $data['type'] ?? null;
         if (\is_string($v)) {
             $m->type = $v;
@@ -109,6 +123,9 @@ final class CreateChannelRequest extends Model
         }
         if ($this->settings !== null) {
             $out['settings'] = $this->settings;
+        }
+        if ($this->slug !== null) {
+            $out['slug'] = $this->slug;
         }
         if ($this->type !== null) {
             $out['type'] = $this->type;

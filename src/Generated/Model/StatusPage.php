@@ -401,7 +401,7 @@ final class StatusPage extends Model
         $v = $data['activeIncidents'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->activeIncidents = array_map(static fn(array $x): PublicIncident => PublicIncident::fromArray($x), $v);
+            $m->activeIncidents = \array_map(static fn(array $x): PublicIncident => PublicIncident::fromArray($x), $v);
             unset($extra['activeIncidents']);
         }
 
@@ -468,7 +468,7 @@ final class StatusPage extends Model
         $v = $data['customDomainRecords'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->customDomainRecords = array_map(static fn(array $x): DnsRecord => DnsRecord::fromArray($x), $v);
+            $m->customDomainRecords = \array_map(static fn(array $x): DnsRecord => DnsRecord::fromArray($x), $v);
             unset($extra['customDomainRecords']);
         }
 
@@ -607,7 +607,7 @@ final class StatusPage extends Model
         $v = $data['recentUpdates'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->recentUpdates = array_map(static fn(array $x): StatusUpdatePublic => StatusUpdatePublic::fromArray($x), $v);
+            $m->recentUpdates = \array_map(static fn(array $x): StatusUpdatePublic => StatusUpdatePublic::fromArray($x), $v);
             unset($extra['recentUpdates']);
         }
 
@@ -620,7 +620,7 @@ final class StatusPage extends Model
         $v = $data['sections'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->sections = array_map(static fn(array $x): StatusPageSection => StatusPageSection::fromArray($x), $v);
+            $m->sections = \array_map(static fn(array $x): StatusPageSection => StatusPageSection::fromArray($x), $v);
             unset($extra['sections']);
         }
 
@@ -663,7 +663,7 @@ final class StatusPage extends Model
         $v = $data['upcomingMaintenance'] ?? null;
         if (self::isListOf($v, 'is_array')) {
             /** @var list<array<mixed>> $v */
-            $m->upcomingMaintenance = array_map(static fn(array $x): PublicMaintenance => PublicMaintenance::fromArray($x), $v);
+            $m->upcomingMaintenance = \array_map(static fn(array $x): PublicMaintenance => PublicMaintenance::fromArray($x), $v);
             unset($extra['upcomingMaintenance']);
         }
 
@@ -689,7 +689,7 @@ final class StatusPage extends Model
         $out = [];
 
         if ($this->activeIncidents !== null) {
-            $out['activeIncidents'] = array_map(static fn(PublicIncident $x): array => $x->toArray(), $this->activeIncidents);
+            $out['activeIncidents'] = \array_map(static fn(PublicIncident $x): array => $x->toArray(), $this->activeIncidents);
         }
         if ($this->autoPublish !== null) {
             $out['autoPublish'] = $this->autoPublish;
@@ -722,7 +722,7 @@ final class StatusPage extends Model
             $out['customDomainLastCheck'] = $this->customDomainLastCheck;
         }
         if ($this->customDomainRecords !== null) {
-            $out['customDomainRecords'] = array_map(static fn(DnsRecord $x): array => $x->toArray(), $this->customDomainRecords);
+            $out['customDomainRecords'] = \array_map(static fn(DnsRecord $x): array => $x->toArray(), $this->customDomainRecords);
         }
         if ($this->customDomainState !== null) {
             $out['customDomainState'] = $this->customDomainState;
@@ -791,13 +791,13 @@ final class StatusPage extends Model
             $out['publishDegraded'] = $this->publishDegraded;
         }
         if ($this->recentUpdates !== null) {
-            $out['recentUpdates'] = array_map(static fn(StatusUpdatePublic $x): array => $x->toArray(), $this->recentUpdates);
+            $out['recentUpdates'] = \array_map(static fn(StatusUpdatePublic $x): array => $x->toArray(), $this->recentUpdates);
         }
         if ($this->refreshIntervalSeconds !== null) {
             $out['refreshIntervalSeconds'] = $this->refreshIntervalSeconds;
         }
         if ($this->sections !== null) {
-            $out['sections'] = array_map(static fn(StatusPageSection $x): array => $x->toArray(), $this->sections);
+            $out['sections'] = \array_map(static fn(StatusPageSection $x): array => $x->toArray(), $this->sections);
         }
         if ($this->settings !== null) {
             $out['settings'] = $this->settings->toArray();
@@ -818,7 +818,7 @@ final class StatusPage extends Model
             $out['uid'] = $this->uid;
         }
         if ($this->upcomingMaintenance !== null) {
-            $out['upcomingMaintenance'] = array_map(static fn(PublicMaintenance $x): array => $x->toArray(), $this->upcomingMaintenance);
+            $out['upcomingMaintenance'] = \array_map(static fn(PublicMaintenance $x): array => $x->toArray(), $this->upcomingMaintenance);
         }
         if ($this->visibility !== null) {
             $out['visibility'] = $this->visibility;

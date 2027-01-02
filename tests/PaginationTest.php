@@ -12,7 +12,7 @@ final class PaginationTest extends TestCase
     /** @return array<string, mixed> */
     private static function page(array $uids, string $cursor): array
     {
-        return ['data' => array_map(static fn(string $u): array => ['uid' => $u], $uids), 'pagination' => ['cursor' => $cursor, 'size' => 2]];
+        return ['data' => \array_map(static fn(string $u): array => ['uid' => $u], $uids), 'pagination' => ['cursor' => $cursor, 'size' => 2]];
     }
 
     /** @return list<string> */

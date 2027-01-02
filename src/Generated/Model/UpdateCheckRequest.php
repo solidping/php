@@ -137,6 +137,17 @@ final class UpdateCheckRequest extends Model
     public ?int $flappingWindowSeconds = null;
 
     /**
+     * Heartbeat only: how long an expected signal may be late before the alert. With a schedule or a
+     * grace time the incident opens at the end of the grace and closes at the first good signal, so
+     * `confirmationPeriodSeconds` and `recoveryPeriodSeconds` are 0 and any other value is refused.
+     * With a schedule it must be shorter than the shortest time between two occurrences. Omit to leave
+     * unchanged, `null` removes it.
+     *
+     * @var int|null
+     */
+    public ?int $graceSeconds = null;
+
+    /**
      * Flips the meaning of the check's condition (issue #1732): up reports as down, down and timeout
      * report as up, warning reports as down, error stays error. The flip applies from the next saved
      * result; existing history keeps its meaning. Omit to leave unchanged.
@@ -159,6 +170,14 @@ final class UpdateCheckRequest extends Model
      * @var int|null
      */
     public ?int $maxRecoveryMultiplier = null;
+
+    /**
+     * Heartbeat only: how long a run may last after its `running` signal before the alert. Omit to
+     * leave unchanged, `null` removes it.
+     *
+     * @var int|null
+     */
+    public ?int $maxRunSeconds = null;
 
     /**
      * @var string|null
@@ -251,6 +270,15 @@ final class UpdateCheckRequest extends Model
      * @var bool|null
      */
     public ?bool $sample = null;
+
+    /**
+     * When the job of a heartbeat runs, instead of `period`. Omit to leave unchanged. `null`, sent
+     * with a `period`, goes back to a regular interval. Sent with a `period`, or a `period` alone on a
+     * check that has a schedule, is a `VALIDATION_ERROR`.
+     *
+     * @var CheckSchedule|null
+     */
+    public ?CheckSchedule $schedule = null;
 
     /**
      * The automatic form of the slow rule, since v0.79: a probe counts as slow when it took much
@@ -376,6 +404,12 @@ final class UpdateCheckRequest extends Model
             unset($extra['flappingWindowSeconds']);
         }
 
+        $v = $data['graceSeconds'] ?? null;
+        if (\is_int($v)) {
+            $m->graceSeconds = $v;
+            unset($extra['graceSeconds']);
+        }
+
         $v = $data['inverted'] ?? null;
         if (\is_bool($v)) {
             $m->inverted = $v;
@@ -393,6 +427,12 @@ final class UpdateCheckRequest extends Model
         if (\is_int($v)) {
             $m->maxRecoveryMultiplier = $v;
             unset($extra['maxRecoveryMultiplier']);
+        }
+
+        $v = $data['maxRunSeconds'] ?? null;
+        if (\is_int($v)) {
+            $m->maxRunSeconds = $v;
+            unset($extra['maxRunSeconds']);
         }
 
         $v = $data['name'] ?? null;
@@ -461,6 +501,12 @@ final class UpdateCheckRequest extends Model
         if (\is_bool($v)) {
             $m->sample = $v;
             unset($extra['sample']);
+        }
+
+        $v = $data['schedule'] ?? null;
+        if (\is_array($v)) {
+            $m->schedule = CheckSchedule::fromArray($v);
+            unset($extra['schedule']);
         }
 
         $v = $data['slowAuto'] ?? null;
@@ -538,6 +584,9 @@ final class UpdateCheckRequest extends Model
         if ($this->flappingWindowSeconds !== null) {
             $out['flappingWindowSeconds'] = $this->flappingWindowSeconds;
         }
+        if ($this->graceSeconds !== null) {
+            $out['graceSeconds'] = $this->graceSeconds;
+        }
         if ($this->inverted !== null) {
             $out['inverted'] = $this->inverted;
         }
@@ -546,6 +595,9 @@ final class UpdateCheckRequest extends Model
         }
         if ($this->maxRecoveryMultiplier !== null) {
             $out['maxRecoveryMultiplier'] = $this->maxRecoveryMultiplier;
+        }
+        if ($this->maxRunSeconds !== null) {
+            $out['maxRunSeconds'] = $this->maxRunSeconds;
         }
         if ($this->name !== null) {
             $out['name'] = $this->name;
@@ -579,6 +631,9 @@ final class UpdateCheckRequest extends Model
         }
         if ($this->sample !== null) {
             $out['sample'] = $this->sample;
+        }
+        if ($this->schedule !== null) {
+            $out['schedule'] = $this->schedule->toArray();
         }
         if ($this->slowAuto !== null) {
             $out['slowAuto'] = $this->slowAuto;
